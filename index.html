@@ -1,0 +1,1334 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Тест · 10 класс · Закон Ома для полной цепи</title>
+  <style>
+    :root{
+      --bg:#070A12;
+      --panel:#0B1020;
+      --panel2:#0A0F1E;
+      --text:#E7EEFF;
+      --muted:#9FB0D3;
+      --line:rgba(255,255,255,.10);
+      --neon:#00E5FF;
+      --neon2:#7C3AED;
+      --bad:#FF3B8D;
+      --ok:#34D399;
+      --shadow: 0 0 18px rgba(0,229,255,.18), 0 0 48px rgba(124,58,237,.10);
+      --shadow-strong: 0 0 20px rgba(0,229,255,.35), 0 0 70px rgba(124,58,237,.18);
+      --radius:18px;
+      --radius2:22px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(0,229,255,.10), transparent 60%),
+        radial-gradient(900px 700px at 85% 25%, rgba(124,58,237,.10), transparent 55%),
+        radial-gradient(800px 500px at 55% 95%, rgba(0,229,255,.06), transparent 60%),
+        linear-gradient(180deg, #050812, #070A12 40%, #050812);
+      overflow-x:hidden;
+    }
+
+    .wrap{
+      min-height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px 14px;
+    }
+
+    .card{
+      width:min(980px, 100%);
+      background:linear-gradient(180deg, rgba(11,16,32,.92), rgba(10,15,30,.88));
+      border:1px solid var(--line);
+      border-radius:var(--radius2);
+      box-shadow: 0 14px 60px rgba(0,0,0,.45);
+      overflow:hidden;
+      position:relative;
+      backdrop-filter: blur(10px);
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:
+        radial-gradient(500px 260px at 15% 0%, rgba(0,229,255,.14), transparent 55%),
+        radial-gradient(420px 240px at 90% 10%, rgba(124,58,237,.16), transparent 55%);
+      pointer-events:none;
+      opacity:.9;
+    }
+
+    header{
+      position:relative;
+      padding:22px 20px 14px;
+      border-bottom:1px solid var(--line);
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+    }
+    .title{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      max-width: 720px;
+    }
+    .title h1{
+      margin:0;
+      font-size:18px;
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+    .title p{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+    }
+
+    .hud{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .pill{
+      border:1px solid rgba(255,255,255,.12);
+      background:rgba(255,255,255,.04);
+      border-radius:999px;
+      padding:8px 12px;
+      font-size:12px;
+      color:var(--muted);
+      display:flex;
+      gap:8px;
+      align-items:center;
+      user-select:none;
+      white-space:nowrap;
+    }
+    .pill b{
+      color:var(--text);
+      font-weight:800;
+      letter-spacing:.2px;
+      font-family:var(--mono);
+    }
+    .pill.neon{
+      border-color:rgba(0,229,255,.22);
+      box-shadow: var(--shadow);
+    }
+
+    main{
+      position:relative;
+      padding:18px 20px 22px;
+    }
+
+    .grid{
+      display:grid;
+      gap:14px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 860px){
+      .grid.two{
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .panel{
+      background: rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:var(--radius);
+      padding:16px;
+    }
+    .panel h2{
+      margin:0 0 10px;
+      font-size:14px;
+      letter-spacing:.2px;
+    }
+    .panel p{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.45;
+    }
+
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin:10px 0 6px;
+    }
+
+    /* Smooth caret + stable inputs */
+    input, select{
+      width:100%;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.25);
+      color:var(--text);
+      padding:12px 12px;
+      outline:none;
+      font-size:15px;
+      line-height:1.2;
+      height:46px;           /* fixed height => no jumping */
+      caret-color: var(--neon);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+      transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    input::placeholder{ color: rgba(159,176,211,.55); }
+    input:focus, select:focus{
+      border-color: rgba(0,229,255,.55);
+      box-shadow: var(--shadow);
+      background: rgba(0,0,0,.32);
+    }
+    .row{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:12px;
+    }
+    @media (min-width: 620px){
+      .row{
+        grid-template-columns: 2fr 1fr 1fr;
+      }
+    }
+
+    .btn{
+      width:100%;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.04);
+      color: rgba(231,238,255,.65);
+      border-radius: 16px;
+      padding:12px 14px;
+      height:46px;
+      font-weight:800;
+      letter-spacing:.2px;
+      cursor:pointer;
+      user-select:none;
+      transition: transform .12s ease, box-shadow .18s ease, border-color .18s ease, color .18s ease, background .18s ease;
+    }
+    .btn:active{ transform: translateY(1px); }
+
+    .btn.primary{
+      border-color: rgba(0,229,255,.20);
+      background: linear-gradient(180deg, rgba(0,229,255,.10), rgba(124,58,237,.06));
+    }
+    .btn.primary.enabled{
+      color: var(--text);
+      border-color: rgba(0,229,255,.55);
+      box-shadow: var(--shadow-strong);
+    }
+    .btn.primary:not(.enabled){
+      cursor:not-allowed;
+      filter: grayscale(.1);
+    }
+
+    .divider{
+      height:1px;
+      background: rgba(255,255,255,.10);
+      margin:14px 0;
+    }
+
+    .qhead{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .qtitle{
+      margin:0;
+      font-size:16px;
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+    .qmeta{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      align-items:center;
+    }
+
+    .progress{
+      width:220px;
+      height:10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+      overflow:hidden;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, rgba(0,229,255,.85), rgba(124,58,237,.85));
+      box-shadow: 0 0 16px rgba(0,229,255,.28);
+      transition: width .25s linear;
+    }
+
+    .options{
+      display:grid;
+      gap:10px;
+      margin-top:12px;
+    }
+
+    .opt{
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.03);
+      border-radius: 16px;
+      padding:12px 12px;
+      cursor:pointer;
+      user-select:none;
+      transition: border-color .16s ease, box-shadow .16s ease, background .16s ease;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .opt:hover{
+      border-color: rgba(0,229,255,.28);
+    }
+    .opt .dot{
+      width:14px; height:14px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.25);
+      margin-top:2px;
+      flex: 0 0 auto;
+      background: rgba(0,0,0,.22);
+    }
+    .opt .txt{
+      font-size:14px;
+      line-height:1.35;
+      color: rgba(231,238,255,.9);
+    }
+    .opt.selected{
+      border-color: rgba(0,229,255,.60);
+      box-shadow: var(--shadow-strong);
+      background: linear-gradient(180deg, rgba(0,229,255,.09), rgba(124,58,237,.05));
+    }
+    .opt.selected .dot{
+      background: rgba(0,229,255,.85);
+      box-shadow: 0 0 12px rgba(0,229,255,.45);
+      border-color: rgba(0,229,255,.60);
+    }
+
+    .answerBox{
+      margin-top:12px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .answerBox input{
+      max-width: 260px;
+      font-family: var(--mono);
+      letter-spacing: .2px;
+    }
+    .hintSmall{
+      color: var(--muted);
+      font-size:12px;
+      line-height:1.35;
+    }
+
+    .foot{
+      margin-top:14px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:flex-end;
+      flex-wrap:wrap;
+    }
+
+    .modal{
+      position:fixed;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      background: rgba(0,0,0,.62);
+      z-index:50;
+    }
+    .modal.show{ display:flex; }
+    .modalCard{
+      width:min(760px, 100%);
+      background: linear-gradient(180deg, rgba(11,16,32,.96), rgba(10,15,30,.94));
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: 22px;
+      box-shadow: 0 18px 90px rgba(0,0,0,.55);
+      padding:18px 16px;
+    }
+    .modalCard h3{
+      margin:0 0 8px;
+      font-size:15px;
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+    .modalCard ul{
+      margin:10px 0 0;
+      padding-left:18px;
+      color: var(--muted);
+      font-size:13px;
+      line-height:1.5;
+    }
+    .checkline{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      margin-top:12px;
+      padding:10px 12px;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:16px;
+      background: rgba(255,255,255,.03);
+    }
+    .checkline input[type="checkbox"]{
+      width:18px; height:18px;
+      margin-top:2px;
+      accent-color: var(--neon);
+      cursor:pointer;
+    }
+    .checkline div{
+      font-size:13px;
+      color: var(--muted);
+      line-height:1.4;
+    }
+
+    .resultBox{
+      padding:16px;
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+    }
+    .resultBox h2{
+      margin:0 0 10px;
+      font-size:16px;
+      font-weight:900;
+    }
+    .kv{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:10px;
+    }
+    @media (min-width: 620px){
+      .kv{ grid-template-columns: 1fr 1fr; }
+    }
+    .kv .item{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      border-radius: 16px;
+      padding:12px 12px;
+    }
+    .kv .k{
+      font-size:12px;
+      color: var(--muted);
+      margin-bottom:6px;
+    }
+    .kv .v{
+      font-size:15px;
+      font-weight:900;
+      letter-spacing:.2px;
+      font-family: var(--mono);
+      color: var(--text);
+    }
+
+    .tiny{
+      margin-top:10px;
+      font-size:12px;
+      color: rgba(159,176,211,.75);
+      line-height:1.35;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="application" aria-label="Тест по физике">
+      <header>
+        <div class="title">
+          <h1>Физика · 10 класс · Закон Ома для полной цепи</h1>
+          <p>10 вопросов: 5 теоретических (выбор), затем 5 расчётных (ввод целого числа). Таймер 90 секунд на каждый вопрос. Подсказок о правильности нет.</p>
+        </div>
+        <div class="hud">
+          <div class="pill neon"><span>Вопрос</span> <b id="hudQ">—</b></div>
+          <div class="pill"><span>Осталось</span> <b id="hudT">—</b></div>
+        </div>
+      </header>
+
+      <main id="app">
+        <!-- Start screen -->
+        <div id="screenStart" class="grid two">
+          <section class="panel">
+            <h2>Данные ученика</h2>
+            <p>Заполните поля. После подтверждения дисклеймера начнётся тест.</p>
+
+            <div class="divider"></div>
+
+            <label for="fio">ФИ (Фамилия Имя)</label>
+            <input id="fio" type="text" autocomplete="off" autocapitalize="words" spellcheck="false"
+                   placeholder="" />
+
+            <div class="row">
+              <div>
+                <label for="klass">Класс</label>
+                <select id="klass">
+                  <option value="" selected disabled>Выберите…</option>
+                  <option value="10Б">10Б</option>
+                  <option value="10Г">10Г</option>
+                  <option value="10Д">10Д</option>
+                </select>
+              </div>
+              <div>
+                <label for="variant">Вариант</label>
+                <select id="variant">
+                  <option value="" selected disabled>Выберите…</option>
+                  <option value="1">Вариант 1</option>
+                  <option value="2">Вариант 2</option>
+                </select>
+              </div>
+              <div style="display:flex;align-items:end;">
+                <button id="btnContinue" class="btn primary">Продолжить</button>
+              </div>
+            </div>
+
+            <div class="tiny">
+              Античит: при сворачивании окна/переходе на другую вкладку/потере фокуса попытка завершается и отправляется.
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>Правила</h2>
+            <p>Во время теста:</p>
+            <ul>
+              <li>Нельзя переключаться на другие вкладки/окна.</li>
+              <li>Нельзя «паузы» — таймер идёт непрерывно.</li>
+              <li>Если ответ не выбран/не введён — вопрос будет засчитан как пропуск и тест продолжится.</li>
+              <li>Формулы не отображаются (используются только в расчётах).</li>
+            </ul>
+          </section>
+        </div>
+
+        <!-- Question screen -->
+        <div id="screenQuiz" style="display:none;">
+          <section class="panel">
+            <div class="qhead">
+              <div>
+                <p class="qtitle" id="qText">—</p>
+                <p class="hintSmall" id="qSub">—</p>
+              </div>
+              <div class="qmeta">
+                <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div>
+                <div class="pill neon"><span>№</span> <b id="qNum">—</b></div>
+              </div>
+            </div>
+
+            <div id="mcqBlock" style="display:none;">
+              <div class="options" id="options"></div>
+            </div>
+
+            <div id="numBlock" style="display:none;">
+              <div class="answerBox">
+                <input id="numInput" type="text" inputmode="numeric" autocomplete="off" spellcheck="false"
+                       placeholder="Введите целое число" />
+                <div class="hintSmall" id="numUnit"></div>
+              </div>
+            </div>
+
+            <div class="foot">
+              <button id="btnNext" class="btn primary">Далее</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Result screen -->
+        <div id="screenResult" style="display:none;">
+          <section class="panel">
+            <div class="resultBox">
+              <h2>Результаты</h2>
+              <div class="kv">
+                <div class="item">
+                  <div class="k">ФИ</div>
+                  <div class="v" id="rFio">—</div>
+                </div>
+                <div class="item">
+                  <div class="k">Класс</div>
+                  <div class="v" id="rClass">—</div>
+                </div>
+                <div class="item">
+                  <div class="k">Вариант</div>
+                  <div class="v" id="rVar">—</div>
+                </div>
+                <div class="item">
+                  <div class="k">Баллы</div>
+                  <div class="v" id="rScore">—</div>
+                </div>
+                <div class="item">
+                  <div class="k">Попытка</div>
+                  <div class="v" id="rAttempt">—</div>
+                </div>
+                <div class="item">
+                  <div class="k">Статус</div>
+                  <div class="v" id="rStatus">—</div>
+                </div>
+              </div>
+              <div class="tiny" id="sendInfo">Попытка отправлена (или отправляется) в журнал учителя.</div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Disclaimer modal -->
+  <div class="modal" id="modal">
+    <div class="modalCard" role="dialog" aria-modal="true" aria-label="Дисклеймер">
+      <h3>Дисклеймер перед началом</h3>
+      <ul>
+        <li>Тест запускается сразу после подтверждения и идёт без остановки.</li>
+        <li>При сворачивании окна / переходе на другую вкладку / потере фокуса — тест завершится как попытка.</li>
+        <li>Подсказок «верно/неверно» нет — результат будет показан только в конце.</li>
+        <li>На каждый вопрос отводится 90 секунд, затем автоматический переход дальше.</li>
+      </ul>
+
+      <div class="checkline">
+        <input id="agree" type="checkbox" />
+        <div>Я ознакомился(лась) с правилами и подтверждаю, что выполняю тест самостоятельно, не переключаясь на другие окна/вкладки.</div>
+      </div>
+
+      <div class="foot" style="margin-top:12px;">
+        <button id="btnStart" class="btn primary">Начать тест</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================
+    // НАСТРОЙКА ОТПРАВКИ В GOOGLE APPS SCRIPT
+    // ==========================
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxZE8Uss5JBTTiFAE-793rCuURO7haDmTKGWivICFmPGFwJbBIbWoYLJvgjRdkiKHmZFg/exec"; // <-- вставьте URL Web App (Deploy -> Web app)
+
+    // ==========================
+    // ДАННЫЕ ВОПРОСОВ (2 ВАРИАНТА)
+    // 5 теории (MCQ) затем 5 расчётных (integer input)
+    // Формулы НЕ показываем пользователю
+    // ==========================
+    const QUESTION_TIME_SEC = 90;
+
+    function buildQuestions(){
+      const v1 = [
+        // Теория 1-5
+        {
+          type:"mcq",
+          text:"Что называют электродвижущей силой (ЭДС) источника?",
+          sub:"Выберите один вариант ответа.",
+          options:[
+            "Напряжение на внешнем участке цепи при протекании тока",
+            "Работу сторонних сил по переносу единичного заряда внутри источника",
+            "Сопротивление внешней цепи",
+            "Количество заряда, прошедшего за единицу времени"
+          ],
+          correct:1
+        },
+        {
+          type:"mcq",
+          text:"Как влияет увеличение внутреннего сопротивления источника на силу тока в полной цепи (при неизменных прочих условиях)?",
+          sub:"Выберите один вариант ответа.",
+          options:[
+            "Сила тока увеличивается",
+            "Сила тока уменьшается",
+            "Сила тока не изменяется",
+            "Сначала увеличивается, затем уменьшается"
+          ],
+          correct:1
+        },
+        {
+          type:"mcq",
+          text:"В каких единицах измеряется сила тока?",
+          sub:"Выберите один вариант ответа.",
+          options:["Вольт (В)","Ом (Ω)","Ампер (А)","Кулон (Кл)"],
+          correct:2
+        },
+        {
+          type:"mcq",
+          text:"Какое выражение соответствует закону Ома для полной цепи (словесно)?",
+          sub:"Выберите один вариант ответа.",
+          options:[
+            "Сила тока равна произведению ЭДС на сумму сопротивлений",
+            "Сила тока равна отношению ЭДС к сумме внешнего и внутреннего сопротивлений",
+            "Напряжение равно отношению сопротивления к силе тока",
+            "Сопротивление равно отношению силы тока к напряжению"
+          ],
+          correct:1
+        },
+        {
+          type:"mcq",
+          text:"Что верно для клеммного напряжения источника при протекании тока?",
+          sub:"Выберите один вариант ответа.",
+          options:[
+            "Оно всегда больше ЭДС",
+            "Оно всегда равно ЭДС",
+            "Оно меньше ЭДС из-за потерь на внутреннем сопротивлении",
+            "Оно не зависит от тока"
+          ],
+          correct:2
+        },
+
+        // Расчёт 6-10 (целое число)
+        {
+          type:"int",
+          text:"Источник имеет ЭДС 12 В, внешнее сопротивление 5 Ω и внутреннее сопротивление 1 Ω. Найдите силу тока в цепи.",
+          sub:"Введите целое число.",
+          unit:"А",
+          correctInt:2
+        },
+        {
+          type:"int",
+          text:"У проводника удельное сопротивление ρ = 0.6 (Ω·мм²/м), длина l = 10 м, площадь сечения S = 2 мм². Найдите сопротивление проводника.",
+          sub:"Введите целое число.",
+          unit:"Ω",
+          correctInt:3
+        },
+        {
+          type:"int",
+          text:"Через проводник прошёл заряд q = 180 Кл за время t = 60 с. Найдите силу тока.",
+          sub:"Введите целое число.",
+          unit:"А",
+          correctInt:3
+        },
+        {
+          type:"int",
+          text:"Работа электрического тока A = 600 Дж совершена при переносе заряда q = 50 Кл. Найдите напряжение.",
+          sub:"Введите целое число.",
+          unit:"В",
+          correctInt:12
+        },
+        {
+          type:"int",
+          text:"Сторонние силы совершили работу Aст = 120 Дж при переносе заряда q = 10 Кл. Найдите ЭДС источника.",
+          sub:"Введите целое число.",
+          unit:"В",
+          correctInt:12
+        }
+      ];
+
+      const v2 = [
+        // Теория 1-5
+        {
+          type:"mcq",
+          text:"Что характеризует внутреннее сопротивление источника?",
+          sub:"Выберите один вариант ответа.",
+          options:[
+            "Сопротивление внешней цепи",
+            "Потери энергии внутри источника при прохождении тока",
+            "Количество заряда, переносимого за секунду",
+            "Напряжение на клеммах источника при разомкнутой цепи"
+          ],
+          correct:1
+        },
+        {
+          type:"mcq",
+          text:"Что происходит с силой тока в полной цепи при увеличении внешнего сопротивления R (при неизменных ε и r)?",
+          sub:"Выберите один вариант ответа.",
+          options:[
+            "Сила тока увеличивается",
+            "Сила тока уменьшается",
+            "Сила тока не изменяется",
+            "Сила тока становится отрицательной"
+          ],
+          correct:1
+        },
+        {
+          type:"mcq",
+          text:"Какая величина определяется как отношение работы к перенесённому заряду?",
+          sub:"Выберите один вариант ответа.",
+          options:[
+            "Сила тока",
+            "Сопротивление",
+            "Напряжение",
+            "Удельное сопротивление"
+          ],
+          correct:2
+        },
+        {
+          type:"mcq",
+          text:"Как изменится сила тока, если при тех же ε и R внутреннее сопротивление r увеличится?",
+          sub:"Выберите один вариант ответа.",
+          options:[
+            "Увеличится",
+            "Уменьшится",
+            "Не изменится",
+            "Станет равной нулю при любом r"
+          ],
+          correct:1
+        },
+        {
+          type:"mcq",
+          text:"Что верно для ЭДС источника в идеальном случае (r = 0)?",
+          sub:"Выберите один вариант ответа.",
+          options:[
+            "ЭДС равна нулю",
+            "Клеммное напряжение равно ЭДС при любом токе",
+            "Клеммное напряжение всегда меньше ЭДС",
+            "ЭДС измеряется в омах"
+          ],
+          correct:1
+        },
+
+        // Расчёт 6-10
+        {
+          type:"int",
+          text:"Источник имеет ЭДС 9 В, внешнее сопротивление 8 Ω и внутреннее сопротивление 1 Ω. Найдите силу тока в цепи.",
+          sub:"Введите целое число.",
+          unit:"А",
+          correctInt:1
+        },
+        {
+          type:"int",
+          text:"У проводника ρ = 0.4 (Ω·мм²/м), l = 15 м, S = 3 мм². Найдите сопротивление проводника.",
+          sub:"Введите целое число.",
+          unit:"Ω",
+          correctInt:2
+        },
+        {
+          type:"int",
+          text:"Через проводник прошёл заряд q = 240 Кл за время t = 80 с. Найдите силу тока.",
+          sub:"Введите целое число.",
+          unit:"А",
+          correctInt:3
+        },
+        {
+          type:"int",
+          text:"Работа A = 450 Дж совершена при переносе заряда q = 30 Кл. Найдите напряжение.",
+          sub:"Введите целое число.",
+          unit:"В",
+          correctInt:15
+        },
+        {
+          type:"int",
+          text:"Сторонние силы совершили работу Aст = 75 Дж при переносе заряда q = 5 Кл. Найдите ЭДС источника.",
+          sub:"Введите целое число.",
+          unit:"В",
+          correctInt:15
+        }
+      ];
+
+      return { "1": v1, "2": v2 };
+    }
+
+    // ==========================
+    // СОСТОЯНИЕ
+    // ==========================
+    const screens = {
+      start: document.getElementById("screenStart"),
+      quiz: document.getElementById("screenQuiz"),
+      result: document.getElementById("screenResult"),
+    };
+
+    const el = {
+      fio: document.getElementById("fio"),
+      klass: document.getElementById("klass"),
+      variant: document.getElementById("variant"),
+      btnContinue: document.getElementById("btnContinue"),
+      modal: document.getElementById("modal"),
+      agree: document.getElementById("agree"),
+      btnStart: document.getElementById("btnStart"),
+
+      qText: document.getElementById("qText"),
+      qSub: document.getElementById("qSub"),
+      qNum: document.getElementById("qNum"),
+      options: document.getElementById("options"),
+      mcqBlock: document.getElementById("mcqBlock"),
+      numBlock: document.getElementById("numBlock"),
+      numInput: document.getElementById("numInput"),
+      numUnit: document.getElementById("numUnit"),
+      btnNext: document.getElementById("btnNext"),
+      bar: document.getElementById("bar"),
+
+      hudQ: document.getElementById("hudQ"),
+      hudT: document.getElementById("hudT"),
+
+      rFio: document.getElementById("rFio"),
+      rClass: document.getElementById("rClass"),
+      rVar: document.getElementById("rVar"),
+      rScore: document.getElementById("rScore"),
+      rAttempt: document.getElementById("rAttempt"),
+      rStatus: document.getElementById("rStatus"),
+      sendInfo: document.getElementById("sendInfo")
+    };
+
+    let QUESTIONS_BY_VARIANT = buildQuestions();
+    let started = false;
+    let finished = false;
+
+    let student = {
+      fio:"",
+      klass:"",
+      variant:"",
+      attempt: 1,
+      attemptId: ""
+    };
+
+    let qIndex = 0;
+    let score = 0;
+
+    let timer = {
+      left: QUESTION_TIME_SEC,
+      tId: null
+    };
+
+    // ответы храним только локально (не показываем)
+    let answers = []; // {type, value, ok}
+
+    // ==========================
+    // УТИЛИТЫ
+    // ==========================
+    const pad2 = n => String(n).padStart(2,"0");
+
+    function nowIso(){
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = pad2(d.getMonth()+1);
+      const dd = pad2(d.getDate());
+      const hh = pad2(d.getHours());
+      const mi = pad2(d.getMinutes());
+      const ss = pad2(d.getSeconds());
+      return `${yyyy}-${mm}-${dd} ${hh}:${mi}:${ss}`;
+    }
+
+    function normalizeFio(s){
+      return (s || "")
+        .replace(/\s+/g," ")
+        .trim();
+    }
+
+    function isValidIntText(s){
+      if (typeof s !== "string") return false;
+      const t = s.trim();
+      return /^-?\d+$/.test(t);
+    }
+
+    function setScreen(name){
+      screens.start.style.display = (name==="start") ? "" : "none";
+      screens.quiz.style.display  = (name==="quiz") ? "" : "none";
+      screens.result.style.display= (name==="result") ? "" : "none";
+    }
+
+    function updateHud(){
+      const total = getQuestions().length;
+      el.hudQ.textContent = started ? `${qIndex+1}/${total}` : "—";
+      el.hudT.textContent = started && !finished ? `${timer.left}s` : "—";
+    }
+
+    function setNextEnabled(on){
+      if (on){
+        el.btnNext.classList.add("enabled");
+      } else {
+        el.btnNext.classList.remove("enabled");
+      }
+    }
+
+    function getQuestions(){
+      return QUESTIONS_BY_VARIANT[student.variant] || [];
+    }
+
+    function computeAttempt(fio, klass, variant){
+      // попытки считаем в localStorage по ключу (ФИ+класс+вариант)
+      const key = `attempt_v1_fullcircuit_${normalizeFio(fio).toLowerCase()}_${klass}_${variant}`;
+      const prev = parseInt(localStorage.getItem(key) || "0", 10);
+      const next = prev + 1;
+      localStorage.setItem(key, String(next));
+      return next;
+    }
+
+    function makeAttemptId(){
+      const rnd = Math.random().toString(16).slice(2,10);
+      return `A-${Date.now()}-${rnd}`;
+    }
+
+    // ==========================
+    // РЕНДЕР ВОПРОСА
+    // ==========================
+    function renderQuestion(){
+      const qs = getQuestions();
+      const total = qs.length;
+      const q = qs[qIndex];
+
+      el.qText.textContent = q.text;
+      el.qSub.textContent = q.sub || "";
+      el.qNum.textContent = `${qIndex+1}/${total}`;
+
+      // reset UI
+      el.options.innerHTML = "";
+      el.numInput.value = "";
+      el.numUnit.textContent = "";
+      setNextEnabled(false);
+
+      if (q.type === "mcq"){
+        el.mcqBlock.style.display = "";
+        el.numBlock.style.display = "none";
+
+        q.options.forEach((optText, idx) => {
+          const div = document.createElement("div");
+          div.className = "opt";
+          div.tabIndex = 0;
+          div.innerHTML = `<div class="dot"></div><div class="txt">${optText}</div>`;
+          div.addEventListener("click", () => chooseMcq(idx));
+          div.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " "){
+              e.preventDefault();
+              chooseMcq(idx);
+            }
+          });
+          el.options.appendChild(div);
+        });
+
+      } else {
+        el.mcqBlock.style.display = "none";
+        el.numBlock.style.display = "";
+        el.numUnit.textContent = q.unit ? `Ед.: ${q.unit}` : "";
+
+        // плавный ввод без "прыгания": фильтруем ввод, но не дергаем курсор лишними перерисовками
+        el.numInput.addEventListener("input", onNumInput, { once:false });
+        el.numInput.focus({ preventScroll:true });
+      }
+
+      resetTimer();
+      startTimer();
+      updateHud();
+    }
+
+    function chooseMcq(idx){
+      if (finished) return;
+      const nodes = Array.from(el.options.querySelectorAll(".opt"));
+      nodes.forEach(n => n.classList.remove("selected"));
+      const target = nodes[idx];
+      if (target) target.classList.add("selected");
+
+      // помечаем выбор во временное поле
+      el.options.dataset.selected = String(idx);
+
+      setNextEnabled(true);
+      updateNextGlow();
+    }
+
+    function onNumInput(){
+      if (finished) return;
+      // Разрешаем только символы "-", цифры; минус только в начале
+      let v = el.numInput.value;
+      v = v.replace(/[^\d-]/g, "");
+      if (v.includes("-")){
+        v = (v[0] === "-")
+          ? "-" + v.slice(1).replace(/-/g,"")
+          : v.replace(/-/g,"");
+      }
+      // не дергаем курсор: меняем value только если реально нужно
+      if (v !== el.numInput.value) el.numInput.value = v;
+
+      const ok = isValidIntText(v);
+      setNextEnabled(ok);
+      updateNextGlow();
+    }
+
+    function updateNextGlow(){
+      const enabled = el.btnNext.classList.contains("enabled");
+      if (enabled) el.btnNext.classList.add("enabled");
+      else el.btnNext.classList.remove("enabled");
+    }
+
+    // ==========================
+    // ТАЙМЕР
+    // ==========================
+    function resetTimer(){
+      timer.left = QUESTION_TIME_SEC;
+      el.bar.style.width = "0%";
+      el.hudT.textContent = `${timer.left}s`;
+    }
+
+    function startTimer(){
+      stopTimer();
+      timer.tId = setInterval(() => {
+        if (finished) return;
+        timer.left -= 1;
+        if (timer.left < 0) timer.left = 0;
+
+        const pct = ((QUESTION_TIME_SEC - timer.left) / QUESTION_TIME_SEC) * 100;
+        el.bar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+        updateHud();
+
+        if (timer.left === 0){
+          // авто-переход на следующий вопрос
+          autoAdvance();
+        }
+      }, 1000);
+    }
+
+    function stopTimer(){
+      if (timer.tId){
+        clearInterval(timer.tId);
+        timer.tId = null;
+      }
+    }
+
+    function autoAdvance(){
+      // фиксируем пустой/невалидный ответ без подсказок
+      recordAnswer({ auto:true });
+      goNext();
+    }
+
+    // ==========================
+    // ЛОГИКА ОТВЕТОВ/ОЦЕНКИ
+    // ==========================
+    function recordAnswer({ auto=false } = {}){
+      const qs = getQuestions();
+      const q = qs[qIndex];
+
+      let ok = false;
+      let value = null;
+
+      if (q.type === "mcq"){
+        const sel = el.options.dataset.selected;
+        if (sel !== undefined && sel !== "" && sel !== null){
+          value = parseInt(sel,10);
+          ok = (value === q.correct);
+        } else {
+          value = null;
+          ok = false;
+        }
+      } else {
+        const t = (el.numInput.value || "").trim();
+        if (isValidIntText(t)){
+          value = parseInt(t,10);
+          ok = (value === q.correctInt);
+        } else {
+          value = null;
+          ok = false;
+        }
+      }
+
+      answers[qIndex] = { type:q.type, value, ok, auto: !!auto };
+      if (ok) score += 1;
+    }
+
+    function goNext(){
+      const qs = getQuestions();
+      stopTimer();
+
+      if (qIndex >= qs.length - 1){
+        finishTest("finished");
+        return;
+      }
+
+      qIndex += 1;
+      renderQuestion();
+    }
+
+    // ==========================
+    // АНТИЧИТ
+    // ==========================
+    function triggerAntiCheat(reason){
+      if (!started || finished) return;
+      finishTest(reason || "anticheat");
+    }
+
+    function armAntiCheat(){
+      // 1) Уход с вкладки/сворачивание
+      document.addEventListener("visibilitychange", () => {
+        if (!started || finished) return;
+        if (document.hidden){
+          triggerAntiCheat("anticheat_tab");
+        }
+      });
+
+      // 2) Потеря фокуса окна (например Alt-Tab)
+      window.addEventListener("blur", () => {
+        if (!started || finished) return;
+        triggerAntiCheat("anticheat_blur");
+      });
+
+      // блок "назад" (без кнопки назад в интерфейсе)
+      history.pushState({ noBackEx: true }, "", location.href);
+      window.addEventListener("popstate", (e) => {
+        if (!started || finished) return;
+        // возвращаем обратно
+        history.pushState({ noBackEx: true }, "", location.href);
+      });
+    }
+
+    // ==========================
+    // ОТПРАВКА ПОПЫТКИ
+    // ==========================
+    async function sendAttempt(status){
+      // отправляем только результаты (без JSON ответов)
+      const payload = {
+        ts: nowIso(),
+        attemptId: student.attemptId,
+        fio: student.fio,
+        klass: student.klass,
+        variant: student.variant,
+        score: score,
+        total: getQuestions().length,
+        attempt: student.attempt,
+        status: status
+      };
+
+      // если URL не задан — просто показываем, что локально завершено
+      if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("PASTE_YOUR_WEB_APP_URL_HERE")){
+        el.sendInfo.textContent = "GAS URL не задан: попытка не отправлена (вставьте ссылку Web App в index.html).";
+        return;
+      }
+
+      try{
+        el.sendInfo.textContent = "Отправка попытки в журнал…";
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: "POST",
+          mode: "cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        // GAS иногда возвращает text/html; нам важно, что запрос ушёл
+        if (res.ok){
+          el.sendInfo.textContent = "Попытка отправлена в журнал.";
+        } else {
+          el.sendInfo.textContent = "Не удалось подтвердить отправку (возможны ограничения доступа), но попытка завершена.";
+        }
+      } catch(err){
+        el.sendInfo.textContent = "Ошибка отправки (проверьте Web App URL и доступ). Попытка всё равно завершена.";
+      }
+    }
+
+    // ==========================
+    // ЗАВЕРШЕНИЕ ТЕСТА
+    // ==========================
+    function finishTest(status){
+      if (finished) return;
+      finished = true;
+      stopTimer();
+
+      // если сейчас вопрос ещё не был записан — записываем "как есть" (без подсказок)
+      if (answers[qIndex] === undefined){
+        recordAnswer({ auto: status !== "finished" });
+      }
+
+      // показываем результаты
+      setScreen("result");
+      el.rFio.textContent = student.fio || "—";
+      el.rClass.textContent = student.klass || "—";
+      el.rVar.textContent = student.variant || "—";
+      el.rScore.textContent = `${score}/${getQuestions().length}`;
+      el.rAttempt.textContent = String(student.attempt || 1);
+      el.rStatus.textContent = status;
+
+      // отправка
+      sendAttempt(status);
+    }
+
+    // ==========================
+    // СТАРТ
+    // ==========================
+    function openDisclaimer(){
+      el.modal.classList.add("show");
+      el.agree.checked = false;
+      // кнопка "Начать" не светится, пока не согласен
+      el.btnStart.classList.remove("enabled");
+    }
+
+    function closeDisclaimer(){
+      el.modal.classList.remove("show");
+    }
+
+    // enable "Start" only if agreed
+    el.agree.addEventListener("change", () => {
+      if (el.agree.checked){
+        el.btnStart.classList.add("enabled");
+      } else {
+        el.btnStart.classList.remove("enabled");
+      }
+    });
+
+    el.btnContinue.addEventListener("click", () => {
+      const fio = normalizeFio(el.fio.value);
+      const klass = el.klass.value;
+      const variant = el.variant.value;
+
+      if (!fio || !klass || !variant){
+        // без подсказок "верно/неверно", но мягко просим заполнить
+        // (без алертов)
+        el.btnContinue.style.borderColor = "rgba(255,59,141,.55)";
+        setTimeout(()=> el.btnContinue.style.borderColor="rgba(0,229,255,.20)", 450);
+        return;
+      }
+
+      student.fio = fio;
+      student.klass = klass;
+      student.variant = variant;
+      student.attempt = computeAttempt(fio, klass, variant);
+      student.attemptId = makeAttemptId();
+
+      openDisclaimer();
+    });
+
+    el.btnStart.addEventListener("click", () => {
+      if (!el.agree.checked) return;
+
+      closeDisclaimer();
+      started = true;
+      finished = false;
+
+      // сброс
+      qIndex = 0;
+      score = 0;
+      answers = [];
+
+      setScreen("quiz");
+      armAntiCheat();
+      renderQuestion();
+    });
+
+    // Next button: only if enabled
+    el.btnNext.addEventListener("click", () => {
+      if (finished) return;
+      const enabled = el.btnNext.classList.contains("enabled");
+      if (!enabled) return;
+
+      recordAnswer({ auto:false });
+      goNext();
+    });
+
+    // Доп. защита: если пользователь пытается закрыть/обновить — не блокируем (браузеры ограничивают),
+    // но фиксируем попытку, если успеем (не гарантируется).
+    window.addEventListener("beforeunload", (e) => {
+      if (!started || finished) return;
+      // попытка отправить beacon (если доступно)
+      try{
+        const payload = {
+          ts: nowIso(),
+          attemptId: student.attemptId,
+          fio: student.fio,
+          klass: student.klass,
+          variant: student.variant,
+          score: score,
+          total: getQuestions().length,
+          attempt: student.attempt,
+          status: "unload"
+        };
+        if (navigator.sendBeacon && GAS_WEB_APP_URL && !GAS_WEB_APP_URL.includes("PASTE_")){
+          navigator.sendBeacon(GAS_WEB_APP_URL, new Blob([JSON.stringify(payload)], {type:"text/plain"}));
+        }
+      } catch {}
+      // не показываем системные подсказки пользователю
+    });
+
+    // Инициализация HUD
+    updateHud();
+    setNextEnabled(false);
+  </script>
+</body>
+</html>
